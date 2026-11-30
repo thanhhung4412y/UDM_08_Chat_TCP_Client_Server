@@ -1,0 +1,2 @@
+C:\Qt\Tools\mingw1310_64\bin\ar.exe qc libvideo_transfer.a CMakeFiles/video_transfer.dir/video_transfer_autogen/mocs_compilation.cpp.obj CMakeFiles/video_transfer.dir/Shared/jsonchannel.cpp.obj CMakeFiles/video_transfer.dir/Shared/videoclient.cpp.obj CMakeFiles/video_transfer.dir/Shared/videorelay.cpp.obj
+C:\Qt\Tools\mingw1310_64\bin\ranlib.exe libvideo_transfer.a

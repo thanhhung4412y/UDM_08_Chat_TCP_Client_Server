@@ -1,0 +1,2 @@
+C:\Qt\Tools\mingw1310_64\bin\ar.exe qc libchat_connection.a CMakeFiles/chat_connection.dir/chat_connection_autogen/mocs_compilation.cpp.obj CMakeFiles/chat_connection.dir/Client/connectionprofile.cpp.obj CMakeFiles/chat_connection.dir/Client/connectiondialog.cpp.obj CMakeFiles/chat_connection.dir/Client/passworddialog.cpp.obj CMakeFiles/chat_connection.dir/Client/recoverydialog.cpp.obj CMakeFiles/chat_connection.dir/Client/sessionconnection.cpp.obj
+C:\Qt\Tools\mingw1310_64\bin\ranlib.exe libchat_connection.a

@@ -1,0 +1,2 @@
+C:\Qt\Tools\mingw1310_64\bin\ar.exe qc libchat_recall.a CMakeFiles/chat_recall.dir/chat_recall_autogen/mocs_compilation.cpp.obj CMakeFiles/chat_recall.dir/Client/recallclient.cpp.obj CMakeFiles/chat_recall.dir/Client/editmessagedialog.cpp.obj CMakeFiles/chat_recall.dir/Client/receiptclient.cpp.obj
+C:\Qt\Tools\mingw1310_64\bin\ranlib.exe libchat_recall.a
