@@ -141,7 +141,7 @@ void ChatShell::updateRecipient() {
     subtitle->setText(empty ? "Chọn một người hoặc tạo nhóm để bắt đầu"
         : group ? "Nhóm riêng · " + QString::number(groupMembers.value(recipient).size())+" thành viên"
         : QStringLiteral("Cuộc trò chuyện riêng · ") + (onlineUsers.contains(recipient)
-            ? QStringLiteral("Trực tuyến") : QStringLiteral("Ngoại tuyến")));
+            ? QStringLiteral("Trực tuyến") : QStringLiteral("Ngoại tuyến · Có thể gửi tin khi người này trực tuyến trở lại")));
     avatar->setPixmap(QPixmap());avatar->setText(group?"✦":empty?"✉":recipient.left(1).toUpper());
     if(!group && !empty && avatarImages.contains(recipient.toCaseFolded()))
         avatar->setPixmap(avatarImages.value(recipient.toCaseFolded()).scaled(40,40,Qt::KeepAspectRatio,Qt::SmoothTransformation));
@@ -150,13 +150,14 @@ void ChatShell::updateRecipient() {
         if(onlineList->item(i)->data(Qt::UserRole).toString()==recipient) onlineList->item(i)->setSelected(true);
     for(int i=0;i<groupList->count();++i)
         if(groupList->item(i)->data(Qt::UserRole).toString()==recipient) groupList->item(i)->setSelected(true);
-    imageButton->setEnabled(!empty);
-    videoButton->setEnabled(!empty);
-    stickerButton->setEnabled(!empty);
-    mediaButton->setEnabled(!empty && status->property("connected").toBool());
-    emotionButton->setEnabled(!empty && status->property("connected").toBool());
-    sendButton->setEnabled(!empty && status->property("connected").toBool());
-    messageInput->setEnabled(!empty && status->property("connected").toBool());
+    const bool canSend = status->property("connected").toBool()
+        && !empty && (group || onlineUsers.contains(recipient));
+    for (auto *button : {imageButton, videoButton, stickerButton, emojiButton,
+                         replyButton, forwardButton, sendButton})
+        button->setEnabled(canSend);
+    mediaButton->setEnabled(canSend);
+    emotionButton->setEnabled(canSend);
+    messageInput->setEnabled(canSend);
 }
 void ChatShell::addGroup(const QString &id,const QString &name,const QStringList &members,bool openGroup) {
     const QString key="group:"+id;
@@ -201,8 +202,8 @@ void ChatShell::setConnectionState(bool ready, bool connecting, const QString &d
     status->setText(ready ? "●  Đã kết nối · TLS" : connecting ? "●  Đang kết nối" : "●  Ngoại tuyến"); status->setToolTip(detail);
     status->setProperty("connected", ready); status->style()->unpolish(status); status->style()->polish(status);
     notice->setText(detail); notice->setVisible(!ready);
-    sendButton->setEnabled(ready && !receiverBox->currentData().toString().isEmpty()); messageInput->setEnabled(ready && !receiverBox->currentData().toString().isEmpty()); receiverBox->setEnabled(ready); onlineList->setEnabled(ready); createGroupButton->setEnabled(ready); groupList->setEnabled(ready);
-    mediaButton->setEnabled(ready && !receiverBox->currentData().toString().isEmpty()); emotionButton->setEnabled(ready && !receiverBox->currentData().toString().isEmpty()); reconnectAction->setEnabled(!ready && !connecting); passwordAction->setEnabled(ready);
+    updateRecipient(); receiverBox->setEnabled(ready); onlineList->setEnabled(ready); createGroupButton->setEnabled(ready); groupList->setEnabled(ready);
+    reconnectAction->setEnabled(!ready && !connecting); passwordAction->setEnabled(ready);
     reconnectButton->setEnabled(!ready && !connecting); passwordButton->setEnabled(ready);
 }
 void ChatShell::showTransfer(const QString &text, bool sending, bool receiving) {
