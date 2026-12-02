@@ -18,4 +18,4 @@ Chạy CTest cho protocol_tests với QT_QPA_PLATFORM=offscreen: 1/1 bộ qua, 0
 
 Server, Client và các bộ kiểm thử cũ không thay đổi; không đổi schema SQLite, dữ liệu tài khoản hoặc định dạng gói tin mạng.
 
-Không chạy lại các bộ mạng/TLS, giao diện hay bài đúng 1 GiB trong đợt này. Các báo cáo 
+Không chạy lại các bộ mạng/TLS, giao diện hay bài đúng 1 GiB trong đợt này.
