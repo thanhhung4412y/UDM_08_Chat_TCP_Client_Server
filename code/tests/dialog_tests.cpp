@@ -16,8 +16,6 @@
 namespace {
 const QString GoodPassword = "Only-test-password-123!";
 
-// Builds a fresh dialog already switched to `mode` with every field a valid value,
-// so each case below only has to break the one field it is about.
 std::unique_ptr<ConnectionDialog> makeDialog(int mode) {
     auto dialog = std::make_unique<ConnectionDialog>();
     dialog->findChild<QComboBox *>("authMode")->setCurrentIndex(mode);
@@ -46,7 +44,7 @@ private slots:
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsRoot.path());
     }
-    // Each of the five account actions must show exactly the fields it needs.
+
     void authModeMatrixShowsOnlyNeededFields() {
         ConnectionDialog dialog;
         auto *mode = dialog.findChild<QComboBox *>("authMode");
@@ -56,11 +54,11 @@ private slots:
         QVERIFY(mode && confirm && email && recovery);
         QCOMPARE(mode->count(), 5);
         //                         confirm  email  recovery
-        const bool expected[5][3] = {{false, false, false},  // login
-                                     {true, true, false},    // register
-                                     {true, false, true},    // backup-code reset
-                                     {true, true, false},    // email reset
-                                     {false, true, false}};  // link email to old account
+        const bool expected[5][3] = {{false, false, false},
+                                     {true, true, false},
+                                     {true, false, true},
+                                     {true, true, false},
+                                     {false, true, false}}; 
         for (int i = 0; i < 5; ++i) {
             mode->setCurrentIndex(i);
             QCOMPARE(!confirm->isHidden(), expected[i][0]);
@@ -84,7 +82,7 @@ private slots:
         { auto d = makeDialog(4); d->findChild<QLineEdit *>("emailInput")->setText("not-an-email"); submit(*d);
           QVERIFY(d->result() != QDialog::Accepted); QVERIFY(errorText(*d).contains("email", Qt::CaseInsensitive)); }
     }
-    // The profile handed to SessionConnection must carry the flags of the chosen action only.
+ 
     void acceptedProfileCarriesOnlyTheChosenAction() {
         { auto d = makeDialog(0); submit(*d); QCOMPARE(d->result(), int(QDialog::Accepted));
           const auto p = d->profile(); QVERIFY(!p.registerAccount && !p.resetPassword && !p.emailReset && !p.emailBind); }
@@ -101,7 +99,7 @@ private slots:
           QCOMPARE(d->result(), int(QDialog::Accepted));
           const auto p = d->profile(); QVERIFY(p.emailBind && !p.emailReset && !p.registerAccount && !p.resetPassword); }
     }
-    // Secrets typed for one action must never leak into another one.
+
     void switchingModeClearsSecretsAndHidesThemAgain() {
         ConnectionDialog dialog;
         auto *mode = dialog.findChild<QComboBox *>("authMode");
@@ -130,13 +128,13 @@ private slots:
         auto *button = dialog.findChild<QPushButton *>("submitPasswordChange"); auto *status = dialog.findChild<QLabel *>("passwordStatus");
         QVERIFY(old && next && confirm && button && status);
         QSignalSpy changed(&connection, &SessionConnection::passwordChanged);
-        // 1) not allowed (not logged in, or a video is transferring): nothing is sent, fields stay.
+
         old->setText(GoodPassword); next->setText("Brand-new-password-456!"); confirm->setText("Brand-new-password-456!");
         button->click(); QVERIFY(!status->text().isEmpty()); QVERIFY(button->isEnabled()); QCOMPARE(old->text(), GoodPassword);
-        // 2) new password equal to the current one.
+
         allowed = true; next->setText(GoodPassword); confirm->setText(GoodPassword); button->click();
         QVERIFY(status->text().contains("khac") || status->text().contains(QString::fromUtf8("khác")));
-        // 3) new password too short.
+
         next->setText("1234567"); confirm->setText("1234567"); button->click(); QVERIFY(status->text().contains("8-128"));
         QVERIFY(button->isEnabled()); QCOMPARE(changed.size(), 0);
     }
@@ -149,15 +147,15 @@ private slots:
         QVERIFY(code && password && generate); QVERIFY(code->isHidden()); QVERIFY(code->isReadOnly());
         QCOMPARE(password->echoMode(), QLineEdit::Password);
         const auto labels = dialog.findChildren<QLabel *>(); QVERIFY(labels.size() >= 2);
-        // Not logged in: the request fails immediately and the form must become usable again.
+
         password->setText(GoodPassword); generate->click();
         QVERIFY(generate->isEnabled()); QVERIFY(password->isEnabled()); QVERIFY(code->isHidden());
         QVERIFY(!labels.at(1)->text().isEmpty());
-        // A created code is displayed, the typed password is wiped.
+
         const QString value(64, 'a');
         connection.recoveryCreated(value);
         QVERIFY(!code->isHidden()); QCOMPARE(code->text(), value); QVERIFY(password->text().isEmpty());
-        // A later failure keeps the dialog usable.
+
         connection.recoveryFailed("x"); QVERIFY(generate->isEnabled()); QCOMPARE(labels.at(1)->text(), "x");
     }
 };
